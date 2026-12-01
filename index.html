@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruang Kerja Proyek</title>
+<style>
+:root{--bg:#eef1f4;--sf:#fff;--tx:#14213d;--mu:#667085;--bd:#dde2e8;--ac:#0f766e;--acs:#d5efec;--s-todo:#98a2b3;--s-doing:#2f6fed;--s-review:#d99a06;--s-done:#16a34a;--bad:#dc2626;--r:8px}
+[data-theme=dark]{--bg:#0f1520;--sf:#18202e;--tx:#e6ebf2;--mu:#8e9aae;--bd:#2a3446;--ac:#3dbdb0;--acs:#173a3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+aside{width:224px;background:var(--sf);border-right:1px solid var(--bd);padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;flex-shrink:0}
+aside h1{font-size:15px;margin:0 8px 14px;letter-spacing:.2px}
+.nav{background:none;border:0;text-align:left;padding:7px 10px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;width:100%}
+.nav:hover{background:var(--bg)}
+.nav.on{background:var(--acs);color:var(--ac);font-weight:600}
+.nav small{color:var(--mu);font-weight:400}
+.sec{margin:14px 10px 4px;color:var(--mu);font-size:12px}
+.grow{flex:1}
+main{flex:1;min-width:0;padding:24px 28px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.top h2{margin:0;font-size:20px;flex:1}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:600}
+.btn.g{background:none;color:var(--tx);border:1px solid var(--bd);font-weight:400}
+.btn.d{background:none;color:var(--bad);border:1px solid var(--bd);font-weight:400}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-bottom:16px}
+.tab{background:none;border:0;padding:8px 14px;border-bottom:2px solid transparent;color:var(--mu)}
+.tab.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px}
+.stat b{font-size:26px;display:block;line-height:1.1}
+.stat span{color:var(--mu)}
+.box{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.box h3{margin:0 0 10px;font-size:14px}
+.bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--s-done)}
+.prow{display:grid;grid-template-columns:180px 1fr 50px;gap:12px;align-items:center;padding:6px 0}
+.board{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:12px;align-items:start;overflow-x:auto}
+.col{background:var(--bg);border:1px dashed var(--bd);border-radius:var(--r);padding:8px;min-height:140px}
+.col.over{border-color:var(--ac);background:var(--acs)}
+.col h4{margin:2px 4px 8px;display:flex;align-items:center;gap:6px;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:10px;margin-bottom:8px;cursor:grab}
+.card:hover{border-color:var(--ac)}
+.card p{margin:0 0 6px;font-weight:500}
+.meta{color:var(--mu);font-size:12px;display:flex;gap:8px;flex-wrap:wrap}
+.late{color:var(--bad);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--bd)}
+th{color:var(--mu);font-weight:500;font-size:12px}
+tr.t:hover{background:var(--bg);cursor:pointer}
+select,input,textarea{background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;width:100%}
+td select{width:auto}
+.tl{overflow-x:auto;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r)}
+.tl .r{display:flex;border-bottom:1px solid var(--bd)}
+.tl .lb{width:200px;flex-shrink:0;padding:8px 12px;position:sticky;left:0;background:var(--sf);z-index:2;border-right:1px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tl .tk{position:relative;height:38px;flex-shrink:0}
+.tl .hd .tk{height:44px}
+.tl .hd .lb{color:var(--mu)}
+.day{position:absolute;top:22px;width:30px;text-align:center;font-size:11px;color:var(--mu)}
+.mon{position:absolute;top:2px;font-size:12px;font-weight:600;padding-left:4px}
+.wk{background:repeating-linear-gradient(90deg,transparent 0 29px,var(--bd) 29px 30px)}
+.bt{position:absolute;top:8px;height:22px;border-radius:5px;color:#fff;font-size:12px;padding:0 8px;line-height:22px;overflow:hidden;white-space:nowrap;cursor:pointer;border:0}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:1;pointer-events:none}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:360px;max-width:100%;background:var(--sf);border-left:1px solid var(--bd);padding:20px;overflow-y:auto;z-index:10;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.drawer label{display:block;margin:12px 0 4px;color:var(--mu);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{padding:40px;text-align:center;color:var(--mu)}
+@media(max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap}main{padding:16px}.prow{grid-template-columns:100px 1fr 44px}.sec{display:none}}
+@media(prefers-reduced-motion:no-preference){.drawer{animation:in .18s ease-out}@keyframes in{from{transform:translateX(24px);opacity:0}}}
+.row{display:flex;gap:8px;align-items:center}
+.row input,.row select{flex:1}
+.nav.sm{color:var(--mu)}
+</style>
+</head>
+<body>
+<aside id="side"></aside>
+<main id="main"></main>
+<div id="dr"></div>
+<script>
+const ST=['todo','doing','review','done'],SL={todo:'To Do',doing:'Doing',review:'Review',done:'Done'},PL={high:'Tinggi',mid:'Sedang',low:'Rendah'};
+const D=864e5,$=s=>document.querySelector(s);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>new Date(s+'T00:00:00');
+const add=n=>iso(new Date(Date.now()+n*D));
+const today=()=>iso(new Date());
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=s=>s?pd(s).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'-';
+function seed(){const a=uid(),b=uid(),t=(pid,title,status,priority,s,d,desc='')=>({id:uid(),pid,title,status,priority,start:add(s),due:add(d),desc});
+return{theme:null,projects:[{id:a,name:'Contoh Proyek A'},{id:b,name:'Belajar & Pengembangan'}],tasks:[
+t(a,'Susun rencana proyek','done','high',-10,-6),t(a,'Kumpulkan kebutuhan','doing','high',-4,3),t(a,'Review dokumen desain','review','mid',0,5),t(a,'Siapkan pengujian','todo','mid',4,12),t(a,'Rilis tahap pertama','todo','high',13,18),
+t(b,'Pelajari dasar UI/UX','doing','low',-2,7),t(b,'Rapikan catatan mingguan','todo','low',1,2)]}}
+function load(){try{const d=JSON.parse(localStorage.getItem('pm_db'));if(d&&d.tasks)return d}catch(e){}return seed()}
+function save(){try{localStorage.setItem('pm_db',JSON.stringify(db))}catch(e){}}
+let db=load(),ui={v:'dash',pid:null,tab:'board'};db.crs=db.crs||[];
+const late=t=>t.status!=='done'&&t.due&&t.due<today();
+const tasks=()=>ui.pid?db.tasks.filter(t=>t.pid===ui.pid):db.tasks;
+const pname=id=>(db.projects.find(p=>p.id===id)||{}).name||'-';
+function theme(){const t=db.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;return t}
+function render(){theme();side();main()}
+function side(){$('#side').innerHTML=`<h1>Ruang Kerja Proyek</h1>
+<button class="nav ${ui.v==='dash'?'on':''}" onclick="go('dash')">Dashboard</button>
+<button class="nav ${ui.v==='proj'&&!ui.pid?'on':''}" onclick="go('proj',null)">Semua tugas <small>${db.tasks.length}</small></button>
+<div class="sec">Proyek</div>
+${db.projects.map(p=>`<button class="nav ${ui.v==='proj'&&ui.pid===p.id?'on':''}" onclick="go('proj','${p.id}')">${esc(p.name)} <small>${db.tasks.filter(t=>t.pid===p.id).length}</small></button>`).join('')}
+<button class="nav" onclick="addProj()">+ Proyek baru</button>
+<div class="sec">Alat</div>
+<button class="nav ${ui.v==='cr'?'on':''}" onclick="go('cr')">Perubahan lingkup <small>${db.crs.length}</small></button>
+<div class="grow"></div>
+<button class="nav sm" onclick="exportData()">Ekspor cadangan</button>
+<button class="nav sm" onclick="$('#imp').click()">Impor cadangan</button>
+<input type="file" id="imp" accept=".json,application/json" hidden onchange="importData(this)">
+<button class="nav" onclick="db.theme=theme()==='dark'?'light':'dark';save();render()">Mode ${theme()==='dark'?'terang':'gelap'}</button>`}
+function go(v,pid){ui.v=v;if(pid!==undefined)ui.pid=pid;render()}
+function addProj(){const n=prompt('Nama proyek:');if(!n||!n.trim())return;const p={id:uid(),name:n.trim()};db.projects.push(p);save();go('proj',p.id)}
+function renameProj(){const p=db.projects.find(x=>x.id===ui.pid),n=prompt('Nama proyek:',p.name);if(n&&n.trim()){p.name=n.trim();save();render()}}
+function delProj(){if(!confirm('Hapus proyek ini beserta semua tugasnya?'))return;db.tasks=db.tasks.filter(t=>t.pid!==ui.pid);db.projects=db.projects.filter(p=>p.id!==ui.pid);ui.pid=null;save();render()}
+function addTask(status='todo'){if(!db.projects.length){addProj();return}const t={id:uid(),pid:ui.pid||db.projects[0].id,title:'Tugas baru',status,priority:'mid',start:today(),due:add(3),desc:''};db.tasks.push(t);save();render();open_(t.id)}
+function main(){$('#main').innerHTML=ui.v==='dash'?dash():ui.v==='cr'?crPage():proj()}
+function dash(){const a=db.tasks,t0=today();
+const n=[['Jatuh tempo hari ini',a.filter(t=>t.due===t0&&t.status!=='done').length],['Terlambat',a.filter(late).length],['Sedang dikerjakan',a.filter(t=>t.status==='doing').length],['Selesai',a.filter(t=>t.status==='done').length]];
+const soon=a.filter(t=>t.status!=='done'&&t.due).sort((x,y)=>x.due<y.due?-1:1).slice(0,6);
+return`<div class="top"><h2>Dashboard</h2><button class="btn" onclick="addTask()">+ Tugas</button></div>
+<div class="stats">${n.map((x,i)=>`<div class="stat"><b ${i===1&&x[1]?'class="late"':''}>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>
+<div class="box"><h3>Progres proyek</h3>${db.projects.map(p=>{const l=db.tasks.filter(t=>t.pid===p.id),d=l.filter(t=>t.status==='done').length,pc=l.length?Math.round(d/l.length*100):0;return`<div class="prow"><span>${esc(p.name)}</span><div class="bar"><i style="width:${pc}%"></i></div><span class="meta">${pc}%</span></div>`}).join('')||'<div class="empty">Belum ada proyek.</div>'}</div>
+<div class="box"><h3>Tenggat terdekat</h3>${soon.map(t=>`<div class="prow" style="grid-template-columns:1fr 160px 90px;cursor:pointer" onclick="open_('${t.id}')"><span>${esc(t.title)}</span><span class="meta">${esc(pname(t.pid))}</span><span class="${late(t)?'late':'meta'}">${fd(t.due)}</span></div>`).join('')||'<div class="empty">Tidak ada tugas yang menunggu.</div>'}</div>`}
+function proj(){const p=db.projects.find(x=>x.id===ui.pid),ts=tasks();
+return`<div class="top"><h2>${p?esc(p.name):'Semua tugas'}</h2>${p?'<button class="btn g" onclick="renameProj()">Ubah nama</button><button class="btn d" onclick="delProj()">Hapus</button>':''}<button class="btn" onclick="addTask()">+ Tugas</button></div>
+<div class="tabs">${[['board','Board'],['list','List'],['tl','Timeline']].map(x=>`<button class="tab ${ui.tab===x[0]?'on':''}" onclick="ui.tab='${x[0]}';render()">${x[1]}</button>`).join('')}</div>
+${ui.tab==='board'?board(ts):ui.tab==='list'?list(ts):tl(ts)}`}
+function board(ts){return`<div class="board">${ST.map(s=>`<div class="col" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,'${s}')">
+<h4><span class="dot" style="background:var(--s-${s})"></span>${SL[s]} <span class="meta">${ts.filter(t=>t.status===s).length}</span></h4>
+${ts.filter(t=>t.status===s).map(t=>`<div class="card" draggable="true" ondragstart="event.dataTransfer.setData('text','${t.id}')" onclick="open_('${t.id}')"><p>${esc(t.title)}</p><div class="meta"><span>${PL[t.priority]}</span><span class="${late(t)?'late':''}">${fd(t.due)}</span>${ui.pid?'':`<span>${esc(pname(t.pid))}</span>`}</div></div>`).join('')}
+<button class="btn g" style="width:100%" onclick="addTask('${s}')">+ Tambah</button></div>`).join('')}</div>`}
+function drop(e,s){e.preventDefault();const t=db.tasks.find(x=>x.id===e.dataTransfer.getData('text'));if(t){t.status=s;save()}render()}
+function list(ts){if(!ts.length)return'<div class="empty">Belum ada tugas. Tekan "+ Tugas" untuk mulai.</div>';
+return`<div style="overflow-x:auto"><table><tr><th>Tugas</th>${ui.pid?'':'<th>Proyek</th>'}<th>Status</th><th>Prioritas</th><th>Mulai</th><th>Tenggat</th></tr>${[...ts].sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).map(t=>`<tr class="t" onclick="open_('${t.id}')"><td>${esc(t.title)}</td>${ui.pid?'':`<td>${esc(pname(t.pid))}</td>`}<td onclick="event.stopPropagation()"><select onchange="setS('${t.id}',this.value)">${ST.map(s=>`<option value="${s}" ${t.status===s?'selected':''}>${SL[s]}</option>`).join('')}</select></td><td>${PL[t.priority]}</td><td>${fd(t.start)}</td><td class="${late(t)?'late':''}">${fd(t.due)}</td></tr>`).join('')}</table></div>`}
+function setS(id,s){db.tasks.find(t=>t.id===id).status=s;save();render()}
+function tl(ts){ts=ts.filter(t=>t.start&&t.due&&t.due>=t.start).sort((a,b)=>a.start<b.start?-1:1);
+if(!ts.length)return'<div class="empty">Isi tanggal mulai dan tenggat pada tugas agar muncul di timeline.</div>';
+const W=30,t0=+pd(today());let a=Math.min(...ts.map(t=>+pd(t.start)),t0)-3*D,b=Math.max(...ts.map(t=>+pd(t.due)),t0)+7*D;const n=Math.round((b-a)/D)+1,w=n*W;
+let hd='';for(let i=0;i<n;i++){const d=new Date(a+i*D);if(i===0||d.getDate()===1)hd+=`<span class="mon" style="left:${i*W}px">${d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</span>`;hd+=`<span class="day" style="left:${i*W}px">${d.getDate()}</span>`}
+const nl=`<div class="now" style="left:${(t0-a)/D*W+W/2}px"></div>`;
+return`<div class="tl"><div style="width:${w+200}px;position:relative"><div class="r hd"><div class="lb">Tugas</div><div class="tk" style="width:${w}px">${hd}</div></div>
+${ts.map(t=>{const l=(pd(t.start)-a)/D*W,bw=((pd(t.due)-pd(t.start))/D+1)*W;return`<div class="r"><div class="lb" onclick="open_('${t.id}')" title="${esc(t.title)}">${esc(t.title)}</div><div class="tk wk" style="width:${w}px"><button class="bt" onclick="open_('${t.id}')" style="left:${l}px;width:${bw}px;background:${late(t)?'var(--bad)':`var(--s-${t.status})`}">${esc(t.title)}</button></div></div>`}).join('')}
+<div style="position:absolute;left:200px;top:0;bottom:0;width:${w}px;pointer-events:none">${nl}</div></div></div>
+<p class="meta" style="margin-top:10px">Garis merah = hari ini. Batang merah = terlambat.</p>`}
+function open_(id){const t=db.tasks.find(x=>x.id===id);if(!t)return;
+$('#dr').innerHTML=`<div class="drawer"><div class="top"><h2 style="font-size:16px">Detail tugas</h2><button class="btn g" onclick="closeD()">Tutup</button></div>
+<label>Judul</label><input id="f-title" value="${esc(t.title)}">
+<label>Proyek</label><select id="f-pid">${db.projects.map(p=>`<option value="${p.id}" ${p.id===t.pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+<div class="two"><div><label>Status</label><select id="f-status">${ST.map(s=>`<option value="${s}" ${t.status===s?'selected':''}>${SL[s]}</option>`).join('')}</select></div>
+<div><label>Prioritas</label><select id="f-priority">${Object.keys(PL).map(s=>`<option value="${s}" ${t.priority===s?'selected':''}>${PL[s]}</option>`).join('')}</select></div>
+<div><label>Mulai</label><input type="date" id="f-start" value="${t.start||''}"></div><div><label>Tenggat</label><input type="date" id="f-due" value="${t.due||''}"></div></div>
+<label>Catatan</label><textarea id="f-desc" rows="6">${esc(t.desc)}</textarea>
+<div style="margin-top:16px"><button class="btn d" onclick="delTask('${t.id}')">Hapus tugas</button></div></div>`;
+['title','pid','status','priority','start','due','desc'].forEach(k=>$('#f-'+k).oninput=e=>{t[k]=e.target.value;save()})}
+function closeD(){$('#dr').innerHTML='';render()}
+function delTask(id){if(!confirm('Hapus tugas ini?'))return;db.tasks=db.tasks.filter(t=>t.id!==id);save();closeD()}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dr').innerHTML)closeD()});
+/* ===== Cadangan data ===== */
+function exportData(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pm-cadangan-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.projects)||!Array.isArray(d.tasks))throw 0;if(!confirm('Ganti semua data saat ini dengan isi file ('+d.projects.length+' proyek, '+d.tasks.length+' tugas)?'))return;d.crs=Array.isArray(d.crs)?d.crs:[];db=d;save();ui={v:'dash',pid:null,tab:'board'};render()}catch(e){alert('File tidak valid. Pilih file cadangan JSON dari aplikasi ini.')}inp.value=''};r.readAsText(f)}
+
+/* ===== Perubahan lingkup ===== */
+const CS={diajukan:'Diajukan',dianalisis:'Dianalisis',disetujui:'Disetujui',ditolak:'Ditolak'};
+function crPage(){return`<div class="top"><h2>Perubahan lingkup</h2><button class="btn" onclick="addCR()">+ Permintaan perubahan</button></div>`+(db.crs.length?`<div style="overflow-x:auto"><table><tr><th>Tanggal</th><th>Perubahan</th><th>Proyek</th><th>Pengaju</th><th>Dampak</th><th>Status</th></tr>${[...db.crs].sort((a,b)=>a.date<b.date?1:-1).map(c=>`<tr class="t" onclick="openCR('${c.id}')"><td>${fd(c.date)}</td><td>${esc(c.title)}</td><td>${esc(pname(c.pid))}</td><td>${esc(c.by)||'-'}</td><td>${c.days?'+'+c.days+' hari':'-'}</td><td>${CS[c.status]}</td></tr>`).join('')}</table></div>`:'<div class="empty">Belum ada permintaan perubahan. Catat setiap perubahan lingkup di sini beserta dampaknya ke jadwal.</div>')}
+function addCR(){if(!db.projects.length){addProj();return}const c={id:uid(),pid:ui.pid||db.projects[0].id,title:'Perubahan baru',desc:'',by:'',date:today(),status:'diajukan',days:0,note:'',affected:[],applied:false};db.crs.push(c);save();render();openCR(c.id)}
+function openCR(id){const c=db.crs.find(x=>x.id===id);if(!c)return;c.affected=c.affected||[];c.note=c.note||'';
+const act=db.tasks.filter(t=>t.pid===c.pid&&t.status!=='done');
+$('#dr').innerHTML=`<div class="drawer"><div class="top"><h2 style="font-size:16px">Permintaan perubahan</h2><button class="btn g" onclick="closeD()">Tutup</button></div>
+<label>Judul</label><input id="c-title" value="${esc(c.title)}">
+<label>Proyek</label><select id="c-pid">${db.projects.map(p=>`<option value="${p.id}" ${p.id===c.pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+<div class="two"><div><label>Pengaju</label><input id="c-by" value="${esc(c.by)}"></div><div><label>Tanggal</label><input type="date" id="c-date" value="${c.date}"></div>
+<div><label>Status</label><select id="c-status">${Object.keys(CS).map(k=>`<option value="${k}" ${c.status===k?'selected':''}>${CS[k]}</option>`).join('')}</select></div><div><label>Dampak jadwal (hari kalender)</label><input type="number" min="0" id="c-days" value="${c.days}"></div></div>
+<label>Deskripsi perubahan</label><textarea id="c-desc" rows="4">${esc(c.desc)}</textarea>
+<label>Catatan dampak dan risiko</label><textarea id="c-note" rows="4">${esc(c.note)}</textarea>
+<label>Tugas terdampak</label><div id="cl">${act.map(t=>`<label class="row" style="margin:4px 0;color:var(--tx);font-size:14px"><input type="checkbox" data-id="${t.id}" ${c.affected.includes(t.id)?'checked':''} style="flex:none;width:auto"><span>${esc(t.title)} <span class="meta">tenggat ${fd(t.due)}</span></span></label>`).join('')||'<div class="meta">Tidak ada tugas aktif di proyek ini.</div>'}</div>
+<div class="row" style="margin-top:14px"><button class="btn g" onclick="applyCR('${c.id}')">Terapkan ke jadwal</button></div>
+<p class="meta">${c.applied?'Tenggat tugas terdampak sudah digeser.':'Setelah status "Disetujui" dan dampak hari diisi, tombol ini menggeser tenggat tugas yang dicentang.'}</p>
+<div style="margin-top:16px"><button class="btn d" onclick="delCR('${c.id}')">Hapus</button></div></div>`;
+['title','pid','by','date','status','days','desc','note'].forEach(k=>$('#c-'+k).oninput=e=>{c[k]=k==='days'?Math.max(0,Math.round(Number(e.target.value))||0):e.target.value;if(k==='pid'){c.affected=[];c.applied=false}save();if(k==='pid')openCR(id)});
+document.querySelectorAll('#cl input').forEach(i=>i.onchange=()=>{c.affected=[...document.querySelectorAll('#cl input:checked')].map(x=>x.dataset.id);c.applied=false;save()})}
+function applyCR(id){const c=db.crs.find(x=>x.id===id);
+if(c.status!=='disetujui'){alert('Ubah status menjadi "Disetujui" terlebih dahulu.');return}
+if(!c.days){alert('Isi dampak jadwal (jumlah hari) terlebih dahulu.');return}
+const hit=db.tasks.filter(t=>c.affected.includes(t.id)&&t.status!=='done'&&t.due);
+if(!hit.length){alert('Centang minimal satu tugas terdampak.');return}
+if(c.applied&&!confirm('Perubahan ini sudah pernah diterapkan. Geser lagi?'))return;
+if(!confirm('Geser tenggat '+hit.length+' tugas sebanyak '+c.days+' hari?'))return;
+hit.forEach(t=>{const d=pd(t.due);d.setDate(d.getDate()+c.days);t.due=iso(d)});c.applied=true;save();openCR(id)}
+function delCR(id){if(!confirm('Hapus permintaan perubahan ini?'))return;db.crs=db.crs.filter(c=>c.id!==id);save();closeD()}
+
+render();
+</script>
+</body>
+</html>

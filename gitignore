@@ -1,0 +1,4 @@
+# Jangan unggah file cadangan data pribadi
+pm-cadangan-*.json
+*.json
+.DS_Store
