@@ -1,10 +1,10 @@
-# Ruang Kerja Proyek
+# Compass PM
 
-Aplikasi manajemen proyek pribadi yang sederhana. Seluruhnya berjalan di browser dalam **satu file** (`index.html`), tanpa server, tanpa akun, dan tanpa biaya.
+Aplikasi manajemen project pribadi yang sederhana. Seluruhnya berjalan di browser dalam **satu file** (`index.html`), tanpa server, tanpa akun, dan tanpa biaya.
 
 ## Fitur
 
-- **Dashboard**: tugas jatuh tempo hari ini, terlambat, sedang dikerjakan, dan selesai, plus progres tiap proyek dan tenggat terdekat.
+- **Dashboard**: tugas jatuh tempo hari ini, terlambat, sedang dikerjakan, dan selesai, plus progres tiap project dan tenggat terdekat.
 - **Board**: papan Kanban (To Do, Doing, Review, Done). Kartu bisa digeser antar kolom.
 - **List**: tabel tugas yang diurutkan berdasarkan tenggat, status bisa diubah langsung.
 - **Timeline**: batang waktu per tugas dengan penanda hari ini. Tugas terlambat berwarna merah.
