@@ -5,6 +5,7 @@ Aplikasi manajemen project pribadi yang sederhana. Seluruhnya berjalan di browse
 ## Fitur
 
 - **Dashboard**: tugas jatuh tempo hari ini, terlambat, sedang dikerjakan, dan selesai, plus progres tiap project dan tenggat terdekat.
+- **Client**: kelompokkan project per client di sidebar (daftar bisa dibuka dan ditutup). Nama client bisa diubah, ditambah, dan dihapus, dan project bisa dipindahkan antar client.
 - **Board**: papan Kanban (To Do, Doing, Review, Done). Kartu bisa digeser antar kolom.
 - **List**: tabel tugas yang diurutkan berdasarkan tenggat, status bisa diubah langsung.
 - **Timeline**: batang waktu per tugas dengan penanda hari ini. Tugas terlambat berwarna merah.

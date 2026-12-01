@@ -74,6 +74,10 @@ td select{width:auto}
 .row{display:flex;gap:8px;align-items:center}
 .row input,.row select{flex:1}
 .nav.sm{color:var(--mu)}
+aside{overflow-y:auto}
+.cl-h{display:flex;align-items:center;gap:2px;margin-top:6px}.cl-h .nav{flex:1;font-weight:600}
+.ic{background:none;border:0;color:var(--mu);padding:4px 7px;border-radius:4px;font-size:12px}.ic:hover{background:var(--bg);color:var(--tx)}
+.nav.sub{padding-left:26px}.nav.sub.sm{color:var(--mu);font-size:13px}
 </style>
 </head>
 <body>
@@ -96,18 +100,18 @@ t(a,'Susun rencana project','done','high',-10,-6),t(a,'Kumpulkan kebutuhan','doi
 t(b,'Pelajari dasar UI/UX','doing','low',-2,7),t(b,'Rapikan catatan mingguan','todo','low',1,2)]}}
 function load(){try{const d=JSON.parse(localStorage.getItem('pm_db'));if(d&&d.tasks)return d}catch(e){}return seed()}
 function save(){try{localStorage.setItem('pm_db',JSON.stringify(db))}catch(e){}}
-let db=load(),ui={v:'dash',pid:null,tab:'board'};db.crs=db.crs||[];
+let db=load(),ui={v:'dash',pid:null,tab:'board'};ensure(db);
 const late=t=>t.status!=='done'&&t.due&&t.due<today();
 const tasks=()=>ui.pid?db.tasks.filter(t=>t.pid===ui.pid):db.tasks;
-const pname=id=>(db.projects.find(p=>p.id===id)||{}).name||'-';
+const pname=id=>{const p=db.projects.find(x=>x.id===id);if(!p)return '-';const c=db.clients.find(x=>x.id===p.cid);return(c?c.name+' / ':'')+p.name};
 function theme(){const t=db.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;return t}
 function render(){theme();side();main()}
 function side(){$('#side').innerHTML=`<h1>Compass PM</h1>
 <button class="nav ${ui.v==='dash'?'on':''}" onclick="go('dash')">Dashboard</button>
 <button class="nav ${ui.v==='proj'&&!ui.pid?'on':''}" onclick="go('proj',null)">Semua tugas <small>${db.tasks.length}</small></button>
-<div class="sec">Project</div>
-${db.projects.map(p=>`<button class="nav ${ui.v==='proj'&&ui.pid===p.id?'on':''}" onclick="go('proj','${p.id}')">${esc(p.name)} <small>${db.tasks.filter(t=>t.pid===p.id).length}</small></button>`).join('')}
-<button class="nav" onclick="addProj()">+ Project baru</button>
+<div class="sec">Client</div>
+${clientsHTML()}
+<button class="nav" onclick="addClient()">+ Client baru</button>
 <div class="sec">Alat</div>
 <button class="nav ${ui.v==='cr'?'on':''}" onclick="go('cr')">Perubahan lingkup <small>${db.crs.length}</small></button>
 <div class="grow"></div>
@@ -116,7 +120,7 @@ ${db.projects.map(p=>`<button class="nav ${ui.v==='proj'&&ui.pid===p.id?'on':''}
 <input type="file" id="imp" accept=".json,application/json" hidden onchange="importData(this)">
 <button class="nav" onclick="db.theme=theme()==='dark'?'light':'dark';save();render()">Mode ${theme()==='dark'?'terang':'gelap'}</button>`}
 function go(v,pid){ui.v=v;if(pid!==undefined)ui.pid=pid;render()}
-function addProj(){const n=prompt('Nama project:');if(!n||!n.trim())return;const p={id:uid(),name:n.trim()};db.projects.push(p);save();go('proj',p.id)}
+function addProj(cid){const n=prompt('Nama project:');if(!n||!n.trim())return;const p={id:uid(),name:n.trim(),cid:cid||db.clients[0].id};db.projects.push(p);const c=db.clients.find(x=>x.id===p.cid);if(c)c.open=true;save();go('proj',p.id)}
 function renameProj(){const p=db.projects.find(x=>x.id===ui.pid),n=prompt('Nama project:',p.name);if(n&&n.trim()){p.name=n.trim();save();render()}}
 function delProj(){if(!confirm('Hapus project ini beserta semua tugasnya?'))return;db.tasks=db.tasks.filter(t=>t.pid!==ui.pid);db.projects=db.projects.filter(p=>p.id!==ui.pid);ui.pid=null;save();render()}
 function addTask(status='todo'){if(!db.projects.length){addProj();return}const t={id:uid(),pid:ui.pid||db.projects[0].id,title:'Tugas baru',status,priority:'mid',start:today(),due:add(3),desc:''};db.tasks.push(t);save();render();open_(t.id)}
@@ -126,10 +130,10 @@ const n=[['Jatuh tempo hari ini',a.filter(t=>t.due===t0&&t.status!=='done').leng
 const soon=a.filter(t=>t.status!=='done'&&t.due).sort((x,y)=>x.due<y.due?-1:1).slice(0,6);
 return`<div class="top"><h2>Dashboard</h2><button class="btn" onclick="addTask()">+ Tugas</button></div>
 <div class="stats">${n.map((x,i)=>`<div class="stat"><b ${i===1&&x[1]?'class="late"':''}>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>
-<div class="box"><h3>Progres project</h3>${db.projects.map(p=>{const l=db.tasks.filter(t=>t.pid===p.id),d=l.filter(t=>t.status==='done').length,pc=l.length?Math.round(d/l.length*100):0;return`<div class="prow"><span>${esc(p.name)}</span><div class="bar"><i style="width:${pc}%"></i></div><span class="meta">${pc}%</span></div>`}).join('')||'<div class="empty">Belum ada project.</div>'}</div>
+<div class="box"><h3>Progres project</h3>${db.projects.map(p=>{const l=db.tasks.filter(t=>t.pid===p.id),d=l.filter(t=>t.status==='done').length,pc=l.length?Math.round(d/l.length*100):0;return`<div class="prow"><span>${esc(pname(p.id))}</span><div class="bar"><i style="width:${pc}%"></i></div><span class="meta">${pc}%</span></div>`}).join('')||'<div class="empty">Belum ada project.</div>'}</div>
 <div class="box"><h3>Tenggat terdekat</h3>${soon.map(t=>`<div class="prow" style="grid-template-columns:1fr 160px 90px;cursor:pointer" onclick="open_('${t.id}')"><span>${esc(t.title)}</span><span class="meta">${esc(pname(t.pid))}</span><span class="${late(t)?'late':'meta'}">${fd(t.due)}</span></div>`).join('')||'<div class="empty">Tidak ada tugas yang menunggu.</div>'}</div>`}
 function proj(){const p=db.projects.find(x=>x.id===ui.pid),ts=tasks();
-return`<div class="top"><h2>${p?esc(p.name):'Semua tugas'}</h2>${p?'<button class="btn g" onclick="renameProj()">Ubah nama</button><button class="btn d" onclick="delProj()">Hapus</button>':''}<button class="btn" onclick="addTask()">+ Tugas</button></div>
+return`<div class="top"><h2>${p?esc(p.name):'Semua tugas'}</h2>${p?clientSel(p)+'<button class="btn g" onclick="renameProj()">Ubah nama</button><button class="btn d" onclick="delProj()">Hapus</button>':''}<button class="btn" onclick="addTask()">+ Tugas</button></div>
 <div class="tabs">${[['board','Board'],['list','List'],['tl','Timeline']].map(x=>`<button class="tab ${ui.tab===x[0]?'on':''}" onclick="ui.tab='${x[0]}';render()">${x[1]}</button>`).join('')}</div>
 ${ui.tab==='board'?board(ts):ui.tab==='list'?list(ts):tl(ts)}`}
 function board(ts){return`<div class="board">${ST.map(s=>`<div class="col" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,'${s}')">
@@ -152,7 +156,7 @@ ${ts.map(t=>{const l=(pd(t.start)-a)/D*W,bw=((pd(t.due)-pd(t.start))/D+1)*W;retu
 function open_(id){const t=db.tasks.find(x=>x.id===id);if(!t)return;
 $('#dr').innerHTML=`<div class="drawer"><div class="top"><h2 style="font-size:16px">Detail tugas</h2><button class="btn" onclick="saveClose()">Simpan</button><button class="btn g" onclick="closeD()">Tutup</button></div>
 <label>Judul</label><input id="f-title" value="${esc(t.title)}">
-<label>Project</label><select id="f-pid">${db.projects.map(p=>`<option value="${p.id}" ${p.id===t.pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+<label>Project</label><select id="f-pid">${db.projects.map(p=>`<option value="${p.id}" ${p.id===t.pid?'selected':''}>${esc(pname(p.id))}</option>`).join('')}</select>
 <div class="two"><div><label>Status</label><select id="f-status">${ST.map(s=>`<option value="${s}" ${t.status===s?'selected':''}>${SL[s]}</option>`).join('')}</select></div>
 <div><label>Prioritas</label><select id="f-priority">${Object.keys(PL).map(s=>`<option value="${s}" ${t.priority===s?'selected':''}>${PL[s]}</option>`).join('')}</select></div>
 <div><label>Mulai</label><input type="date" id="f-start" value="${t.start||''}"></div><div><label>Tenggat</label><input type="date" id="f-due" value="${t.due||''}"></div></div>
@@ -165,7 +169,7 @@ function delTask(id){if(!confirm('Hapus tugas ini?'))return;db.tasks=db.tasks.fi
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dr').innerHTML)closeD()});
 /* ===== Cadangan data ===== */
 function exportData(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pm-cadangan-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.projects)||!Array.isArray(d.tasks))throw 0;if(!confirm('Ganti semua data saat ini dengan isi file ('+d.projects.length+' project, '+d.tasks.length+' tugas)?'))return;d.crs=Array.isArray(d.crs)?d.crs:[];db=d;save();ui={v:'dash',pid:null,tab:'board'};render()}catch(e){alert('File tidak valid. Pilih file cadangan JSON dari aplikasi ini.')}inp.value=''};r.readAsText(f)}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.projects)||!Array.isArray(d.tasks))throw 0;if(!confirm('Ganti semua data saat ini dengan isi file ('+d.projects.length+' project, '+d.tasks.length+' tugas)?'))return;ensure(d);db=d;save();ui={v:'dash',pid:null,tab:'board'};render()}catch(e){alert('File tidak valid. Pilih file cadangan JSON dari aplikasi ini.')}inp.value=''};r.readAsText(f)}
 
 /* ===== Perubahan lingkup ===== */
 const CS={diajukan:'Diajukan',dianalisis:'Dianalisis',disetujui:'Disetujui',ditolak:'Ditolak'};
@@ -175,7 +179,7 @@ function openCR(id){const c=db.crs.find(x=>x.id===id);if(!c)return;c.affected=c.
 const act=db.tasks.filter(t=>t.pid===c.pid&&t.status!=='done');
 $('#dr').innerHTML=`<div class="drawer"><div class="top"><h2 style="font-size:16px">Permintaan perubahan</h2><button class="btn" onclick="saveClose()">Simpan</button><button class="btn g" onclick="closeD()">Tutup</button></div>
 <label>Judul</label><input id="c-title" value="${esc(c.title)}">
-<label>Project</label><select id="c-pid">${db.projects.map(p=>`<option value="${p.id}" ${p.id===c.pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+<label>Project</label><select id="c-pid">${db.projects.map(p=>`<option value="${p.id}" ${p.id===c.pid?'selected':''}>${esc(pname(p.id))}</option>`).join('')}</select>
 <div class="two"><div><label>Pengaju</label><input id="c-by" value="${esc(c.by)}"></div><div><label>Tanggal</label><input type="date" id="c-date" value="${c.date}"></div>
 <div><label>Status</label><select id="c-status">${Object.keys(CS).map(k=>`<option value="${k}" ${c.status===k?'selected':''}>${CS[k]}</option>`).join('')}</select></div><div><label>Dampak jadwal (hari kalender)</label><input type="number" min="0" id="c-days" value="${c.days}"></div></div>
 <label>Deskripsi perubahan</label><textarea id="c-desc" rows="4">${esc(c.desc)}</textarea>
@@ -195,6 +199,20 @@ if(c.applied&&!confirm('Perubahan ini sudah pernah diterapkan. Geser lagi?'))ret
 if(!confirm('Geser tenggat '+hit.length+' tugas sebanyak '+c.days+' hari?'))return;
 hit.forEach(t=>{const d=pd(t.due);d.setDate(d.getDate()+c.days);t.due=iso(d)});c.applied=true;save();openCR(id)}
 function delCR(id){if(!confirm('Hapus permintaan perubahan ini?'))return;db.crs=db.crs.filter(c=>c.id!==id);save();closeD()}
+
+/* ===== Client ===== */
+function ensure(d){d.crs=Array.isArray(d.crs)?d.crs:[];d.clients=Array.isArray(d.clients)?d.clients:[];if(!d.clients.length)d.clients.push({id:uid(),name:'Client A',open:true});d.projects.forEach(p=>{if(!d.clients.some(c=>c.id===p.cid))p.cid=d.clients[0].id})}
+function clientsHTML(){return db.clients.map(c=>{const ps=db.projects.filter(p=>p.cid===c.id),op=c.open!==false;
+return`<div class="cl-h"><button class="nav" onclick="togC('${c.id}')" aria-expanded="${op}"><span>${op?'▾':'▸'} ${esc(c.name)}</span><small>${ps.length}</small></button><button class="ic" title="Ubah nama client" onclick="renC('${c.id}')">✎</button><button class="ic" title="Hapus client" onclick="delC('${c.id}')">✕</button></div>`
++(op?ps.map(p=>`<button class="nav sub ${ui.v==='proj'&&ui.pid===p.id?'on':''}" onclick="go('proj','${p.id}')">${esc(p.name)} <small>${db.tasks.filter(t=>t.pid===p.id).length}</small></button>`).join('')+`<button class="nav sub sm" onclick="addProj('${c.id}')">+ Project</button>`:'')}).join('')}
+function clientSel(p){return`<select style="width:auto" title="Pindahkan ke client lain" onchange="setClient(this.value)">${db.clients.map(c=>`<option value="${c.id}" ${p.cid===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`}
+function setClient(cid){const p=db.projects.find(x=>x.id===ui.pid);if(!p)return;p.cid=cid;const c=db.clients.find(x=>x.id===cid);if(c)c.open=true;save();render()}
+function togC(id){const c=db.clients.find(x=>x.id===id);if(!c)return;c.open=c.open===false;save();side()}
+function addClient(){const n=db.clients.length,d='Client '+(n<26?String.fromCharCode(65+n):n+1),v=prompt('Nama client:',d);if(!v||!v.trim())return;db.clients.push({id:uid(),name:v.trim(),open:true});save();side()}
+function renC(id){const c=db.clients.find(x=>x.id===id),v=prompt('Nama client:',c.name);if(v&&v.trim()){c.name=v.trim();save();render()}}
+function delC(id){const c=db.clients.find(x=>x.id===id);if(db.clients.length<2){alert('Minimal harus ada satu client.');return}
+if(db.projects.some(p=>p.cid===id)){alert('Pindahkan atau hapus dulu semua project di "'+c.name+'".');return}
+if(!confirm('Hapus client "'+c.name+'"?'))return;db.clients=db.clients.filter(x=>x.id!==id);save();side()}
 
 render();
 </script>
