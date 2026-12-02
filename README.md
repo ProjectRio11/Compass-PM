@@ -9,6 +9,9 @@ Aplikasi manajemen project pribadi yang sederhana. Seluruhnya berjalan di browse
 - **Board**: papan Kanban (To Do, Doing, Review, Done). Kartu bisa digeser antar kolom.
 - **List**: tabel tugas yang diurutkan berdasarkan tenggat, status bisa diubah langsung.
 - **Timeline**: batang waktu per tugas dengan penanda hari ini. Tugas terlambat berwarna merah.
+- **Milestone**: tonggak penting per project dengan tanggal target dan status tercapai. Tampil sebagai belah ketupat di Timeline (merah kalau terlambat, hijau kalau tercapai) dan sebagai tab tersendiri.
+- **Dashboard per client**: pilih client di Dashboard (atau klik ikon ▦ di sebelah nama client) untuk melihat ringkasan tugas, progres project, milestone mendatang, dan perubahan lingkup khusus client itu.
+- **Konfirmasi hapus**: menghapus tugas, milestone, project, client, atau permintaan perubahan selalu meminta konfirmasi (dengan nama item dan jumlah data yang ikut terhapus) sebelum benar-benar dihapus.
 - **Baseline**: setiap tugas menyimpan rencana awal (mulai dan tenggat). Di Timeline tampil sebagai garis abu-abu tipis di bawah batang, dan selisih hari terhadap jadwal saat ini ditampilkan di Timeline, List, dan Dashboard. Baseline mengikuti perubahan tanggal selama tugas masih To Do, lalu terkunci setelah pekerjaan dimulai.
 - **Cari dan filter**: cari berdasarkan judul, catatan, atau nama project, serta filter status, prioritas, dan tenggat (terlambat, 7 hari ke depan, bergeser dari baseline). Berlaku di Board, List, dan Timeline.
 - **Perubahan lingkup**: log permintaan perubahan (pengaju, status, deskripsi, catatan dampak dan risiko, dampak jadwal dalam hari). Setelah disetujui, tenggat tugas terdampak bisa digeser sekaligus.

@@ -80,6 +80,9 @@ aside{overflow-y:auto}
 .nav.sub{padding-left:26px}.nav.sub.sm{color:var(--mu);font-size:13px}
 .bl{position:absolute;top:32px;height:4px;border-radius:2px;background:var(--mu);opacity:.6}
 .fb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.fb input{width:220px}.fb select{width:auto}
+.dm{position:absolute;top:10px;width:18px;height:18px;transform:rotate(45deg);border:0;border-radius:3px;background:var(--ac);padding:0}.dm.ok{background:var(--s-done)}.dm.bad{background:var(--bad)}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:30}
+.md{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:20px;width:400px;max-width:92vw}.md h3{margin:0 0 8px}.md p{margin:6px 0}.md .btn.d{background:var(--bad);color:#fff;border-color:var(--bad)}
 </style>
 </head>
 <body>
@@ -121,23 +124,23 @@ ${clientsHTML()}
 <button class="nav sm" onclick="$('#imp').click()">Impor cadangan</button>
 <input type="file" id="imp" accept=".json,application/json" hidden onchange="importData(this)">
 <button class="nav" onclick="db.theme=theme()==='dark'?'light':'dark';save();render()">Mode ${theme()==='dark'?'terang':'gelap'}</button>`}
-function go(v,pid){ui.v=v;if(pid!==undefined)ui.pid=pid;ui.f=nf();render()}
+function go(v,pid){ui.v=v;if(pid!==undefined)ui.pid=pid;ui.f=nf();if(v==='dash')ui.cid=null;render()}
 function addProj(cid){const n=prompt('Nama project:');if(!n||!n.trim())return;const p={id:uid(),name:n.trim(),cid:cid||db.clients[0].id};db.projects.push(p);const c=db.clients.find(x=>x.id===p.cid);if(c)c.open=true;save();go('proj',p.id)}
 function renameProj(){const p=db.projects.find(x=>x.id===ui.pid),n=prompt('Nama project:',p.name);if(n&&n.trim()){p.name=n.trim();save();render()}}
-function delProj(){if(!confirm('Hapus project ini beserta semua tugasnya?'))return;db.tasks=db.tasks.filter(t=>t.pid!==ui.pid);db.projects=db.projects.filter(p=>p.id!==ui.pid);ui.pid=null;save();render()}
 function addTask(status='todo'){if(!db.projects.length){addProj();return}const t={id:uid(),pid:ui.pid||db.projects[0].id,title:'Tugas baru',status,priority:'mid',start:today(),due:add(3),desc:''};db.tasks.push(t);save();render();open_(t.id)}
 function main(){$('#main').innerHTML=ui.v==='dash'?dash():ui.v==='cr'?crPage():proj()}
-function dash(){const a=db.tasks,t0=today();
+function dash(){const cl=db.clients.find(c=>c.id===ui.cid),pj=cl?db.projects.filter(p=>p.cid===cl.id):db.projects,ids=new Set(pj.map(p=>p.id)),a=db.tasks.filter(t=>ids.has(t.pid)),t0=today();
 const n=[['Jatuh tempo hari ini',a.filter(t=>t.due===t0&&t.status!=='done').length],['Terlambat',a.filter(late).length],['Sedang dikerjakan',a.filter(t=>t.status==='doing').length],['Selesai',a.filter(t=>t.status==='done').length],['Bergeser dari baseline',a.filter(t=>t.status!=='done'&&slip(t)>0).length]];
 const soon=a.filter(t=>t.status!=='done'&&t.due).sort((x,y)=>x.due<y.due?-1:1).slice(0,6);
-return`<div class="top"><h2>Dashboard</h2><button class="btn" onclick="addTask()">+ Tugas</button></div>
+return`<div class="top"><h2>Dashboard${cl?' · '+esc(cl.name):''}</h2>${csel()}<button class="btn" onclick="addTask()">+ Tugas</button></div>
 <div class="stats">${n.map((x,i)=>`<div class="stat"><b ${i===1&&x[1]?'class="late"':''}>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>
-<div class="box"><h3>Progres project</h3>${db.projects.map(p=>{const l=db.tasks.filter(t=>t.pid===p.id),d=l.filter(t=>t.status==='done').length,pc=l.length?Math.round(d/l.length*100):0;return`<div class="prow"><span>${esc(pname(p.id))}</span><div class="bar"><i style="width:${pc}%"></i></div><span class="meta">${pc}%</span></div>`}).join('')||'<div class="empty">Belum ada project.</div>'}</div>
-<div class="box"><h3>Tenggat terdekat</h3>${soon.map(t=>`<div class="prow" style="grid-template-columns:1fr 160px 90px;cursor:pointer" onclick="open_('${t.id}')"><span>${esc(t.title)}</span><span class="meta">${esc(pname(t.pid))}</span><span class="${late(t)?'late':'meta'}">${fd(t.due)}</span></div>`).join('')||'<div class="empty">Tidak ada tugas yang menunggu.</div>'}</div>`}
+<div class="box"><h3>Progres project</h3>${pj.map(p=>{const l=db.tasks.filter(t=>t.pid===p.id),d=l.filter(t=>t.status==='done').length,pc=l.length?Math.round(d/l.length*100):0;return`<div class="prow"><span>${esc(pname(p.id))}</span><div class="bar"><i style="width:${pc}%"></i></div><span class="meta">${pc}%</span></div>`}).join('')||'<div class="empty">Belum ada project.</div>'}</div>
+<div class="box"><h3>Tenggat terdekat</h3>${soon.map(t=>`<div class="prow" style="grid-template-columns:1fr 160px 90px;cursor:pointer" onclick="open_('${t.id}')"><span>${esc(t.title)}</span><span class="meta">${esc(pname(t.pid))}</span><span class="${late(t)?'late':'meta'}">${fd(t.due)}</span></div>`).join('')||'<div class="empty">Tidak ada tugas yang menunggu.</div>'}</div>
+${dashExtra(ids)}`}
 function proj(){const p=db.projects.find(x=>x.id===ui.pid),ts=tasks();
-return`<div class="top"><h2>${p?esc(p.name):'Semua tugas'}</h2>${p?clientSel(p)+'<button class="btn g" onclick="renameProj()">Ubah nama</button><button class="btn d" onclick="delProj()">Hapus</button>':''}<button class="btn" onclick="addTask()">+ Tugas</button></div>
-<div class="tabs">${[['board','Board'],['list','List'],['tl','Timeline']].map(x=>`<button class="tab ${ui.tab===x[0]?'on':''}" onclick="ui.tab='${x[0]}';render()">${x[1]}</button>`).join('')}</div>
-${fbar()}<div id="pv">${pview()}</div>`}
+return`<div class="top"><h2>${p?esc(p.name):'Semua tugas'}</h2>${p?clientSel(p)+'<button class="btn g" onclick="renameProj()">Ubah nama</button><button class="btn d" onclick="delProj()">Hapus</button>':''}<button class="btn" onclick="addTask()">+ Tugas</button><button class="btn g" onclick="addMS()">+ Milestone</button></div>
+<div class="tabs">${[['board','Board'],['list','List'],['tl','Timeline'],['ms','Milestone']].map(x=>`<button class="tab ${ui.tab===x[0]?'on':''}" onclick="ui.tab='${x[0]}';render()">${x[1]}</button>`).join('')}</div>
+${ui.tab==='ms'?'':fbar()}<div id="pv">${pview()}</div>`}
 function board(ts){return`<div class="board">${ST.map(s=>`<div class="col" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,'${s}')">
 <h4><span class="dot" style="background:var(--s-${s})"></span>${SL[s]} <span class="meta">${ts.filter(t=>t.status===s).length}</span></h4>
 ${ts.filter(t=>t.status===s).map(t=>`<div class="card" draggable="true" ondragstart="event.dataTransfer.setData('text','${t.id}')" onclick="open_('${t.id}')"><p>${esc(t.title)}</p><div class="meta"><span>${PL[t.priority]}</span><span class="${late(t)?'late':''}">${fd(t.due)}</span>${ui.pid?'':`<span>${esc(pname(t.pid))}</span>`}</div></div>`).join('')}
@@ -147,14 +150,17 @@ function list(ts){if(!ts.length)return'<div class="empty">Tidak ada tugas yang c
 return`<div style="overflow-x:auto"><table><tr><th>Tugas</th>${ui.pid?'':'<th>Project</th>'}<th>Status</th><th>Prioritas</th><th>Mulai</th><th>Tenggat</th><th>Selisih</th></tr>${[...ts].sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).map(t=>`<tr class="t" onclick="open_('${t.id}')"><td>${esc(t.title)}</td>${ui.pid?'':`<td>${esc(pname(t.pid))}</td>`}<td onclick="event.stopPropagation()"><select onchange="setS('${t.id}',this.value)">${ST.map(s=>`<option value="${s}" ${t.status===s?'selected':''}>${SL[s]}</option>`).join('')}</select></td><td>${PL[t.priority]}</td><td>${fd(t.start)}</td><td class="${late(t)?'late':''}">${fd(t.due)}</td><td>${slipTxt(t)}</td></tr>`).join('')}</table></div>`}
 function setS(id,s){db.tasks.find(t=>t.id===id).status=s;save();render()}
 function tl(ts){ts=ts.filter(t=>t.start&&t.due&&t.due>=t.start).sort((a,b)=>a.start<b.start?-1:1);
-if(!ts.length)return'<div class="empty">Isi tanggal mulai dan tenggat pada tugas agar muncul di timeline.</div>';
-const W=30,t0=+pd(today());let a=Math.min(...ts.map(t=>+pd(t.bs||t.start)),...ts.map(t=>+pd(t.start)),t0)-3*D,b=Math.max(...ts.map(t=>+pd(t.bd||t.due)),...ts.map(t=>+pd(t.due)),t0)+7*D;const n=Math.round((b-a)/D)+1,w=n*W;
+const ms=db.ms.filter(m=>(!ui.pid||m.pid===ui.pid)&&m.date).sort((x,y)=>x.date<y.date?-1:1);
+if(!ts.length&&!ms.length)return'<div class="empty">Isi tanggal mulai dan tenggat pada tugas, atau tambahkan milestone, agar muncul di timeline.</div>';
+const W=30,t0=+pd(today());let a=Math.min(...ts.map(t=>+pd(t.bs||t.start)),...ts.map(t=>+pd(t.start)),...ms.map(m=>+pd(m.date)),t0)-3*D,b=Math.max(...ts.map(t=>+pd(t.bd||t.due)),...ts.map(t=>+pd(t.due)),...ms.map(m=>+pd(m.date)),t0)+7*D;const n=Math.round((b-a)/D)+1,w=n*W;
 let hd='';for(let i=0;i<n;i++){const d=new Date(a+i*D);if(i===0||d.getDate()===1)hd+=`<span class="mon" style="left:${i*W}px">${d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</span>`;hd+=`<span class="day" style="left:${i*W}px">${d.getDate()}</span>`}
+const msRows=ms.map(m=>{const x=(pd(m.date)-a)/D*W+W/2,c=m.done?'ok':msLate(m)?'bad':'';return`<div class="r"><div class="lb" onclick="openMS('${m.id}')" title="${esc(m.title)}">◆ ${esc(m.title)}</div><div class="tk wk" style="width:${w}px"><button class="dm ${c}" aria-label="${esc(m.title)}" title="${esc(m.title)} · ${fd(m.date)}" onclick="openMS('${m.id}')" style="left:${x-9}px"></button><span class="meta" style="position:absolute;top:10px;left:${x+16}px;white-space:nowrap">${fd(m.date)}</span></div></div>`}).join('');
 const nl=`<div class="now" style="left:${(t0-a)/D*W+W/2}px"></div>`;
 return`<div class="tl"><div style="width:${w+200}px;position:relative"><div class="r hd"><div class="lb">Tugas</div><div class="tk" style="width:${w}px">${hd}</div></div>
+${msRows}
 ${ts.map(t=>{const l=(pd(t.start)-a)/D*W,bw=((pd(t.due)-pd(t.start))/D+1)*W;return`<div class="r"><div class="lb" onclick="open_('${t.id}')" title="${esc(t.title)}">${esc(t.title)}${slip(t)>0?` <span class="late" style="font-size:12px">+${slip(t)} hari</span>`:''}</div><div class="tk wk" style="width:${w}px"><button class="bt" onclick="open_('${t.id}')" style="left:${l}px;width:${bw}px;background:${late(t)?'var(--bad)':`var(--s-${t.status})`}">${esc(t.title)}</button>${t.bs&&t.bd?`<i class="bl" title="Baseline: ${fd(t.bs)} - ${fd(t.bd)}" style="left:${(pd(t.bs)-a)/D*W}px;width:${((pd(t.bd)-pd(t.bs))/D+1)*W}px"></i>`:''}</div></div>`}).join('')}
 <div style="position:absolute;left:200px;top:0;bottom:0;width:${w}px;pointer-events:none">${nl}</div></div></div>
-<p class="meta" style="margin-top:10px">Garis merah = hari ini. Batang merah = terlambat. Garis abu-abu tipis di bawah batang = baseline (rencana awal).</p>`}
+<p class="meta" style="margin-top:10px">Garis merah = hari ini. Batang merah = terlambat. Garis abu-abu tipis di bawah batang = baseline (rencana awal). Belah ketupat = milestone.</p>`}
 function open_(id){const t=db.tasks.find(x=>x.id===id);if(!t)return;
 $('#dr').innerHTML=`<div class="drawer"><div class="top"><h2 style="font-size:16px">Detail tugas</h2><button class="btn" onclick="saveClose()">Simpan</button><button class="btn g" onclick="closeD()">Tutup</button></div>
 <label>Judul</label><input id="f-title" value="${esc(t.title)}">
@@ -169,11 +175,10 @@ $('#dr').innerHTML=`<div class="drawer"><div class="top"><h2 style="font-size:16
 ['title','pid','status','priority','start','due','bs','bd','desc'].forEach(k=>$('#f-'+k).oninput=e=>{const s0=t.start,d0=t.due;t[k]=e.target.value;if((k==='start'||k==='due')&&t.status==='todo'&&t.bs===s0&&t.bd===d0){t.bs=t.start;t.bd=t.due;$('#f-bs').value=t.bs||'';$('#f-bd').value=t.bd||''}save()})}
 function saveClose(){save();closeD()}
 function closeD(){$('#dr').innerHTML='';render()}
-function delTask(id){if(!confirm('Hapus tugas ini?'))return;db.tasks=db.tasks.filter(t=>t.id!==id);save();closeD()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dr').innerHTML)closeD()});
 /* ===== Cadangan data ===== */
 function exportData(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pm-cadangan-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.projects)||!Array.isArray(d.tasks))throw 0;if(!confirm('Ganti semua data saat ini dengan isi file ('+d.projects.length+' project, '+d.tasks.length+' tugas)?'))return;ensure(d);db=d;save();ui={v:'dash',pid:null,tab:'board'};render()}catch(e){alert('File tidak valid. Pilih file cadangan JSON dari aplikasi ini.')}inp.value=''};r.readAsText(f)}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.projects)||!Array.isArray(d.tasks))throw 0;if(!await ask('Ganti semua data?','Data saat ini akan <b>diganti</b> dengan isi file ('+d.projects.length+' project, '+d.tasks.length+' tugas).','Ganti data'))return;ensure(d);db=d;save();ui={v:'dash',pid:null,tab:'board'};render()}catch(e){alert('File tidak valid. Pilih file cadangan JSON dari aplikasi ini.')}inp.value=''};r.readAsText(f)}
 
 /* ===== Perubahan lingkup ===== */
 const CS={diajukan:'Diajukan',dianalisis:'Dianalisis',disetujui:'Disetujui',ditolak:'Ditolak'};
@@ -202,21 +207,20 @@ if(!hit.length){alert('Centang minimal satu tugas terdampak.');return}
 if(c.applied&&!confirm('Perubahan ini sudah pernah diterapkan. Geser lagi?'))return;
 if(!confirm('Geser tenggat '+hit.length+' tugas sebanyak '+c.days+' hari?'))return;
 hit.forEach(t=>{const d=pd(t.due);d.setDate(d.getDate()+c.days);t.due=iso(d)});c.applied=true;save();openCR(id)}
-function delCR(id){if(!confirm('Hapus permintaan perubahan ini?'))return;db.crs=db.crs.filter(c=>c.id!==id);save();closeD()}
 
 /* ===== Client ===== */
-function ensure(d){d.crs=Array.isArray(d.crs)?d.crs:[];d.clients=Array.isArray(d.clients)?d.clients:[];if(!d.clients.length)d.clients.push({id:uid(),name:'Client A',open:true});d.projects.forEach(p=>{if(!d.clients.some(c=>c.id===p.cid))p.cid=d.clients[0].id});d.tasks.forEach(t=>{if(!t.bd&&t.due){t.bs=t.start||t.due;t.bd=t.due}})}
+function ensure(d){d.ms=Array.isArray(d.ms)?d.ms:[];d.crs=Array.isArray(d.crs)?d.crs:[];d.clients=Array.isArray(d.clients)?d.clients:[];if(!d.clients.length)d.clients.push({id:uid(),name:'Client A',open:true});d.projects.forEach(p=>{if(!d.clients.some(c=>c.id===p.cid))p.cid=d.clients[0].id});d.tasks.forEach(t=>{if(!t.bd&&t.due){t.bs=t.start||t.due;t.bd=t.due}})}
 function clientsHTML(){return db.clients.map(c=>{const ps=db.projects.filter(p=>p.cid===c.id),op=c.open!==false;
-return`<div class="cl-h"><button class="nav" onclick="togC('${c.id}')" aria-expanded="${op}"><span>${op?'▾':'▸'} ${esc(c.name)}</span><small>${ps.length}</small></button><button class="ic" title="Ubah nama client" onclick="renC('${c.id}')">✎</button><button class="ic" title="Hapus client" onclick="delC('${c.id}')">✕</button></div>`
+return`<div class="cl-h"><button class="nav" onclick="togC('${c.id}')" aria-expanded="${op}"><span>${op?'▾':'▸'} ${esc(c.name)}</span><small>${ps.length}</small></button><button class="ic" title="Dashboard client" aria-label="Dashboard client" onclick="goC('${c.id}')">▦</button><button class="ic" title="Ubah nama client" onclick="renC('${c.id}')">✎</button><button class="ic" title="Hapus client" onclick="delC('${c.id}')">✕</button></div>`
 +(op?ps.map(p=>`<button class="nav sub ${ui.v==='proj'&&ui.pid===p.id?'on':''}" onclick="go('proj','${p.id}')">${esc(p.name)} <small>${db.tasks.filter(t=>t.pid===p.id).length}</small></button>`).join('')+`<button class="nav sub sm" onclick="addProj('${c.id}')">+ Project</button>`:'')}).join('')}
 function clientSel(p){return`<select style="width:auto" title="Pindahkan ke client lain" onchange="setClient(this.value)">${db.clients.map(c=>`<option value="${c.id}" ${p.cid===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`}
 function setClient(cid){const p=db.projects.find(x=>x.id===ui.pid);if(!p)return;p.cid=cid;const c=db.clients.find(x=>x.id===cid);if(c)c.open=true;save();render()}
 function togC(id){const c=db.clients.find(x=>x.id===id);if(!c)return;c.open=c.open===false;save();side()}
 function addClient(){const n=db.clients.length,d='Client '+(n<26?String.fromCharCode(65+n):n+1),v=prompt('Nama client:',d);if(!v||!v.trim())return;db.clients.push({id:uid(),name:v.trim(),open:true});save();side()}
 function renC(id){const c=db.clients.find(x=>x.id===id),v=prompt('Nama client:',c.name);if(v&&v.trim()){c.name=v.trim();save();render()}}
-function delC(id){const c=db.clients.find(x=>x.id===id);if(db.clients.length<2){alert('Minimal harus ada satu client.');return}
+async function delC(id){const c=db.clients.find(x=>x.id===id);if(db.clients.length<2){alert('Minimal harus ada satu client.');return}
 if(db.projects.some(p=>p.cid===id)){alert('Pindahkan atau hapus dulu semua project di "'+c.name+'".');return}
-if(!confirm('Hapus client "'+c.name+'"?'))return;db.clients=db.clients.filter(x=>x.id!==id);save();side()}
+if(!await ask('Hapus client?','Client <b>'+esc(c.name)+'</b> akan dihapus permanen.'))return;db.clients=db.clients.filter(x=>x.id!==id);save();side()}
 
 /* ===== Baseline, cari dan filter ===== */
 const slip=t=>t.bd&&t.due?Math.round((pd(t.due)-pd(t.bd))/D):0;
@@ -224,7 +228,7 @@ const slipTxt=t=>{const n=slip(t);return n>0?`<span class="late">+${n} hari</spa
 const nf=()=>({q:'',st:'',pr:'',du:''}),F=()=>ui.f||(ui.f=nf());
 function filt(a){const f=F(),q=f.q.trim().toLowerCase(),t0=today(),w=add(7);return a.filter(t=>(!q||(pname(t.pid)+' '+t.title+' '+t.desc).toLowerCase().includes(q))&&(!f.st||t.status===f.st)&&(!f.pr||t.priority===f.pr)&&(!f.du||(f.du==='late'?late(t):f.du==='week'?(t.status!=='done'&&t.due>=t0&&t.due<=w):t.status!=='done'&&slip(t)>0)))}
 const cnt=()=>{const a=tasks();return filt(a).length+' dari '+a.length+' tugas'};
-function pview(){const ts=filt(tasks());return ui.tab==='board'?board(ts):ui.tab==='list'?list(ts):tl(ts)}
+function pview(){if(ui.tab==='ms')return msView();const ts=filt(tasks());return ui.tab==='board'?board(ts):ui.tab==='list'?list(ts):tl(ts)}
 function pv(){$('#pv').innerHTML=pview();$('#fc').textContent=cnt()}
 function fbar(){const f=F(),o=(v,l,c)=>`<option value="${v}" ${c===v?'selected':''}>${l}</option>`;
 return`<div class="fb"><input type="search" placeholder="Cari tugas..." aria-label="Cari tugas" value="${esc(f.q)}" oninput="F().q=this.value;pv()">
@@ -233,6 +237,38 @@ return`<div class="fb"><input type="search" placeholder="Cari tugas..." aria-lab
 <select aria-label="Filter tenggat" onchange="F().du=this.value;pv()"><option value="">Semua tenggat</option>${o('late','Terlambat',f.du)}${o('week','7 hari ke depan',f.du)}${o('slip','Bergeser dari baseline',f.du)}</select>
 <button class="btn g" onclick="ui.f=nf();render()">Reset</button><span class="meta" id="fc">${cnt()}</span></div>`}
 function resetBL(id){const t=db.tasks.find(x=>x.id===id);t.bs=t.start;t.bd=t.due;save();open_(id)}
+
+/* ===== Konfirmasi hapus, milestone, dashboard client ===== */
+function ask(title,detail,label){label=label||'Hapus';return new Promise(res=>{const o=document.createElement('div');o.className='mo';
+o.innerHTML=`<div class="md" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3><p>${detail}</p><p class="meta">Tindakan ini tidak bisa dibatalkan.</p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn g" id="mo-n">Batal</button><button class="btn d" id="mo-y">${esc(label)}</button></div></div>`;
+document.body.appendChild(o);const k=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}},done=v=>{document.removeEventListener('keydown',k,true);o.remove();res(v)};
+document.addEventListener('keydown',k,true);o.querySelector('#mo-n').onclick=()=>done(false);o.querySelector('#mo-y').onclick=()=>done(true);o.onclick=e=>{if(e.target===o)done(false)};o.querySelector('#mo-n').focus()})}
+const msLate=m=>!m.done&&m.date<today();
+const msLeft=m=>{if(m.done)return'-';const d=Math.round((pd(m.date)-pd(today()))/D);return d<0?(-d)+' hari lewat':d===0?'Hari ini':d+' hari lagi'};
+function msView(){const a=db.ms.filter(m=>!ui.pid||m.pid===ui.pid).sort((x,y)=>x.date<y.date?-1:1);
+if(!a.length)return'<div class="empty">Belum ada milestone. Tekan "+ Milestone" untuk menambahkan tonggak penting.</div>';
+return`<div style="overflow-x:auto"><table><tr><th></th><th>Milestone</th>${ui.pid?'':'<th>Project</th>'}<th>Tanggal</th><th>Sisa</th><th>Status</th></tr>${a.map(m=>`<tr class="t" onclick="openMS('${m.id}')"><td onclick="event.stopPropagation()"><input type="checkbox" style="width:auto" aria-label="Tercapai" ${m.done?'checked':''} onchange="togMS('${m.id}',this.checked)"></td><td>◆ ${esc(m.title)}</td>${ui.pid?'':`<td>${esc(pname(m.pid))}</td>`}<td>${fd(m.date)}</td><td>${msLeft(m)}</td><td>${m.done?'Tercapai':msLate(m)?'<span class="late">Terlambat</span>':'Menunggu'}</td></tr>`).join('')}</table></div>`}
+function togMS(id,v){db.ms.find(m=>m.id===id).done=v;save();render()}
+function addMS(){if(!db.projects.length){addProj();return}const m={id:uid(),pid:ui.pid||db.projects[0].id,title:'Milestone baru',date:add(14),done:false,note:''};db.ms.push(m);save();render();openMS(m.id)}
+function openMS(id){const m=db.ms.find(x=>x.id===id);if(!m)return;
+$('#dr').innerHTML=`<div class="drawer"><div class="top"><h2 style="font-size:16px">Milestone</h2><button class="btn" onclick="saveClose()">Simpan</button><button class="btn g" onclick="closeD()">Tutup</button></div>
+<label>Judul</label><input id="m-title" value="${esc(m.title)}">
+<label>Project</label><select id="m-pid">${db.projects.map(p=>`<option value="${p.id}" ${p.id===m.pid?'selected':''}>${esc(pname(p.id))}</option>`).join('')}</select>
+<div class="two"><div><label>Tanggal target</label><input type="date" id="m-date" value="${m.date}"></div><div><label>Status</label><select id="m-done"><option value="0" ${m.done?'':'selected'}>Menunggu</option><option value="1" ${m.done?'selected':''}>Tercapai</option></select></div></div>
+<label>Catatan</label><textarea id="m-note" rows="4">${esc(m.note)}</textarea>
+<div style="margin-top:16px"><button class="btn d" onclick="delMS('${m.id}')">Hapus milestone</button></div></div>`;
+['title','pid','date','done','note'].forEach(k=>$('#m-'+k).oninput=e=>{m[k]=k==='done'?e.target.value==='1':e.target.value;save()})}
+async function delMS(id){const m=db.ms.find(x=>x.id===id);if(!m)return;if(!await ask('Hapus milestone?','Milestone <b>'+esc(m.title)+'</b> akan dihapus permanen.'))return;db.ms=db.ms.filter(x=>x.id!==id);save();closeD()}
+async function delTask(id){const t=db.tasks.find(x=>x.id===id);if(!t)return;if(!await ask('Hapus tugas?','Tugas <b>'+esc(t.title)+'</b> akan dihapus permanen.'))return;db.tasks=db.tasks.filter(x=>x.id!==id);save();closeD()}
+async function delProj(){const p=db.projects.find(x=>x.id===ui.pid);if(!p)return;const n=db.tasks.filter(t=>t.pid===p.id).length,m=db.ms.filter(x=>x.pid===p.id).length,c=db.crs.filter(x=>x.pid===p.id).length;
+if(!await ask('Hapus project?','Project <b>'+esc(p.name)+'</b> beserta '+n+' tugas, '+m+' milestone, dan '+c+' permintaan perubahan akan dihapus permanen.'))return;
+db.tasks=db.tasks.filter(t=>t.pid!==p.id);db.ms=db.ms.filter(x=>x.pid!==p.id);db.crs=db.crs.filter(x=>x.pid!==p.id);db.projects=db.projects.filter(x=>x.id!==p.id);ui.pid=null;save();render()}
+async function delCR(id){const c=db.crs.find(x=>x.id===id);if(!c)return;if(!await ask('Hapus permintaan perubahan?','<b>'+esc(c.title)+'</b> akan dihapus permanen dari log.'))return;db.crs=db.crs.filter(x=>x.id!==id);save();closeD()}
+function goC(cid){ui.v='dash';ui.cid=cid||null;ui.f=nf();render()}
+const csel=()=>`<select style="width:auto" aria-label="Pilih client" onchange="goC(this.value)"><option value="">Semua client</option>${db.clients.map(c=>`<option value="${c.id}" ${c.id===ui.cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
+function dashExtra(ids){const mm=db.ms.filter(m=>ids.has(m.pid)&&!m.done).sort((x,y)=>x.date<y.date?-1:1).slice(0,5),cr=db.crs.filter(c=>ids.has(c.pid)),act=cr.filter(c=>c.status==='diajukan'||c.status==='dianalisis'),ap=cr.filter(c=>c.status==='disetujui'),sum=ap.reduce((s,c)=>s+(c.days||0),0),g='grid-template-columns:1fr 200px 130px;cursor:pointer';
+return`<div class="box"><h3>Milestone mendatang</h3>${mm.map(m=>`<div class="prow" style="${g}" onclick="openMS('${m.id}')"><span>◆ ${esc(m.title)}</span><span class="meta">${esc(pname(m.pid))}</span><span class="${msLate(m)?'late':'meta'}">${fd(m.date)} · ${msLeft(m)}</span></div>`).join('')||'<div class="empty">Tidak ada milestone yang menunggu.</div>'}</div>
+<div class="box"><h3>Perubahan lingkup</h3><p class="meta" style="margin:0 0 8px">Aktif: ${act.length} · Disetujui: ${ap.length} (total +${sum} hari) · Ditolak: ${cr.filter(c=>c.status==='ditolak').length}</p>${act.map(c=>`<div class="prow" style="${g}" onclick="openCR('${c.id}')"><span>${esc(c.title)}</span><span class="meta">${esc(pname(c.pid))}</span><span class="meta">${CS[c.status]}</span></div>`).join('')}</div>`}
 
 render();
 </script>
